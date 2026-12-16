@@ -85,8 +85,8 @@ jobs:
           fi
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
       - name: Signing key
         run: |
           if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
