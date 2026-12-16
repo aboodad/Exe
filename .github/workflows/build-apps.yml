@@ -24,6 +24,8 @@ jobs:
   windows-exe:
     if: github.event_name != 'workflow_dispatch' || inputs.target != 'android'
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Locate project
@@ -279,6 +281,16 @@ jobs:
         run: ls -lh apps/desktop/release/*.exe
       - uses: actions/upload-artifact@v4
         with: { name: HashimERP-Windows, path: apps/desktop/release/*.exe, compression-level: 0 }
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(apps/desktop/release/*.exe)
+          sha256sum "${files[@]}" | tee SHA256SUMS.txt
+          tag="windows-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" "${files[@]}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "HashimERP Windows #$GITHUB_RUN_NUMBER" --notes "$(cat SHA256SUMS.txt)"
 
   android-apk:
     if: github.event_name != 'workflow_dispatch' || inputs.target != 'windows'
